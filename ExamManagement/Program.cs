@@ -221,5 +221,71 @@ while (another)
     Console.WriteLine("Local exam start".PadRight(16) + ": " + localExamStart.ToString("yyyy-MM-dd HH:mm") + " " + startOffsetText);
     Console.WriteLine("Local exam end".PadRight(16) + ": " + localExamEnd.ToString("yyyy-MM-dd HH:mm") + " " + endOffsetText);
 
+    // ========== TASK 13: LOGIN ==========
+    DateTime loginUtc = DateTime.MinValue;
+    bool loginTimeOk = false;
+    while (!loginTimeOk)
+    {
+        Console.Write("Local login time (yyyy-MM-dd HH:mm): ");
+        string loginInput = (Console.ReadLine() ?? "").Trim();
+
+        if (!DateTime.TryParseExact(loginInput, "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime loginCandidate))
+        {
+            Console.WriteLine("Invalid date or time.");
+        }
+        else if (candidateTz.IsInvalidTime(loginCandidate))
+        {
+            Console.WriteLine("This time does not exist. Enter another time.");
+        }
+        else if (candidateTz.IsAmbiguousTime(loginCandidate))
+        {
+            Console.WriteLine("This time happens twice. Enter another time.");
+        }
+        else
+        {
+            loginUtc = TimeZoneInfo.ConvertTimeToUtc(loginCandidate, candidateTz);
+            loginTimeOk = true;
+        }
+    }
+
+    bool loginAccepted = false;
+    string loginRejectedText = "";
+    // the candidate starts at the exam start, never before it
+    DateTime candidateStartUtc = examStartUtc;
+    if (loginUtc < loginOpensUtc)
+    {
+        loginRejectedText = "Rejected: too early";
+        Console.WriteLine(loginRejectedText);
+    }
+    else if (loginUtc < examStartUtc)
+    {
+        int waitMinutes = (int)(examStartUtc - loginUtc).TotalMinutes;
+        Console.WriteLine("Accepted, wait " + waitMinutes + (waitMinutes == 1 ? " minute" : " minutes"));
+        loginAccepted = true;
+    }
+    else if (loginUtc == examStartUtc)
+    {
+        Console.WriteLine("Accepted on time");
+        loginAccepted = true;
+    }
+    else if (loginUtc <= loginClosesUtc && loginUtc <= examEndUtc)
+    {
+        int lateMinutes = (int)(loginUtc - examStartUtc).TotalMinutes;
+        Console.WriteLine("Accepted late by " + lateMinutes + (lateMinutes == 1 ? " minute" : " minutes"));
+        candidateStartUtc = loginUtc;
+        loginAccepted = true;
+    }
+    else
+    {
+        loginRejectedText = "Rejected: too late";
+        Console.WriteLine(loginRejectedText);
+    }
+
+    if (loginAccepted)
+    {
+        int availableMinutes = (int)(examEndUtc - candidateStartUtc).TotalMinutes;
+        Console.WriteLine("Available exam time: " + availableMinutes + " minutes");
+    }
+
     another = false;
 }
