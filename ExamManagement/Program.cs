@@ -117,6 +117,9 @@ while (!keyOk)
 }
 int questionCount = answerKey.Length;
 
+// ========== TASK 17: CERTIFICATE COUNTER ==========
+int certificateCounter = 0;
+
 bool another = true;
 while (another)
 {
@@ -426,6 +429,29 @@ while (another)
         result.AppendLine(resultLine);
 
         Console.Write(result.ToString());
+    }
+
+    // ========== TASK 17: CERTIFICATE ==========
+    if (submissionAccepted && grade != "Fail")
+    {
+        certificateCounter++;
+        DateTime submissionDateGermany = TimeZoneInfo.ConvertTimeFromUtc(submissionUtc, germanyTz).Date;
+        string initials = candidateName[0].ToString() + candidateName[candidateName.LastIndexOf(' ') + 1];
+        string certificateNumber = "CERT-" + submissionDateGermany.ToString("yyyyMMdd") + "-" + initials + "-" + certificateCounter.ToString("D4");
+
+        StringBuilder certificate = new StringBuilder();
+        certificate.AppendLine("Certificate {NUMBER}");
+        certificate.AppendLine("This certifies that {NAME} passed {EXAM}");
+        certificate.AppendLine("with grade {GRADE} on {DATE}. Valid until {EXPIRY}.");
+        certificate.Replace("{NUMBER}", certificateNumber);
+        certificate.Replace("{NAME}", candidateName);
+        certificate.Replace("{EXAM}", examTitle);
+        certificate.Replace("{GRADE}", grade);
+        certificate.Replace("{DATE}", submissionDateGermany.ToString("yyyy-MM-dd"));
+        certificate.Replace("{EXPIRY}", submissionDateGermany.AddYears(2).ToString("yyyy-MM-dd"));
+
+        Console.WriteLine();
+        Console.Write(certificate.ToString());
     }
 
     another = false;
