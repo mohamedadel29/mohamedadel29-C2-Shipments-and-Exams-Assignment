@@ -88,8 +88,163 @@ while (another)
         }
     }
 
+    // ========== TASK 03: ROUTE AND CATEGORY ==========
+    string origin = "";
+    bool originOk = false;
+    while (!originOk)
+    {
+        Console.Write("Origin: ");
+        string originInput = (Console.ReadLine() ?? "").Trim().ToLowerInvariant();
+        if (originInput == "berlin")
+        {
+            origin = "Berlin";
+            originOk = true;
+        }
+        else if (originInput == "cairo")
+        {
+            origin = "Cairo";
+            originOk = true;
+        }
+        else if (originInput == "dubai")
+        {
+            origin = "Dubai";
+            originOk = true;
+        }
+        else
+        {
+            Console.WriteLine("Unknown center. Enter Berlin, Cairo or Dubai.");
+        }
+    }
+
+    string destination = "";
+    bool destinationOk = false;
+    while (!destinationOk)
+    {
+        Console.Write("Destination: ");
+        string destinationInput = (Console.ReadLine() ?? "").Trim().ToLowerInvariant();
+        string destinationName = "";
+        if (destinationInput == "berlin")
+        {
+            destinationName = "Berlin";
+        }
+        else if (destinationInput == "cairo")
+        {
+            destinationName = "Cairo";
+        }
+        else if (destinationInput == "dubai")
+        {
+            destinationName = "Dubai";
+        }
+
+        if (destinationName == "")
+        {
+            Console.WriteLine("Unknown center. Enter Berlin, Cairo or Dubai.");
+        }
+        else if (destinationName == origin)
+        {
+            Console.WriteLine("Destination must be different from origin.");
+        }
+        else
+        {
+            destination = destinationName;
+            destinationOk = true;
+        }
+    }
+
+    string category = "";
+    int categoryDays = 0;
+    bool categoryOk = false;
+    while (!categoryOk)
+    {
+        Console.Write("Category (Express / Standard / Heavy Cargo): ");
+        string categoryInput = (Console.ReadLine() ?? "").Trim().ToLowerInvariant();
+        if (categoryInput == "express")
+        {
+            category = "Express";
+            categoryDays = 1;
+            categoryOk = true;
+        }
+        else if (categoryInput == "standard")
+        {
+            category = "Standard";
+            categoryDays = 3;
+            categoryOk = true;
+        }
+        else if (categoryInput == "heavy cargo")
+        {
+            category = "Heavy Cargo";
+            categoryDays = 5;
+            categoryOk = true;
+        }
+        else
+        {
+            Console.WriteLine("Unknown category.");
+        }
+    }
+
+    // company data of the origin center and of the destination center
+    // working days use DayOfWeek numbers: Sunday = 0 ... Saturday = 6
+    string originTzId = "";
+    int originFirstDay = 0;
+    int originLastDay = 0;
+    TimeSpan originOpen = TimeSpan.Zero;
+    TimeSpan originCutoff = TimeSpan.Zero;
+    if (origin == "Berlin")
+    {
+        originTzId = "Europe/Berlin";
+        originFirstDay = 1;
+        originLastDay = 5;
+        originOpen = new TimeSpan(8, 0, 0);
+        originCutoff = new TimeSpan(15, 0, 0);
+    }
+    else if (origin == "Cairo")
+    {
+        originTzId = "Africa/Cairo";
+        originFirstDay = 0;
+        originLastDay = 4;
+        originOpen = new TimeSpan(9, 0, 0);
+        originCutoff = new TimeSpan(14, 0, 0);
+    }
+    else
+    {
+        originTzId = "Asia/Dubai";
+        originFirstDay = 1;
+        originLastDay = 6;
+        originOpen = new TimeSpan(8, 0, 0);
+        originCutoff = new TimeSpan(16, 0, 0);
+    }
+
+    string destinationTzId = "";
+    int destinationFirstDay = 0;
+    int destinationLastDay = 0;
+    TimeSpan destinationClose = TimeSpan.Zero;
+    if (destination == "Berlin")
+    {
+        destinationTzId = "Europe/Berlin";
+        destinationFirstDay = 1;
+        destinationLastDay = 5;
+        destinationClose = new TimeSpan(17, 0, 0);
+    }
+    else if (destination == "Cairo")
+    {
+        destinationTzId = "Africa/Cairo";
+        destinationFirstDay = 0;
+        destinationLastDay = 4;
+        destinationClose = new TimeSpan(16, 0, 0);
+    }
+    else
+    {
+        destinationTzId = "Asia/Dubai";
+        destinationFirstDay = 1;
+        destinationLastDay = 6;
+        destinationClose = new TimeSpan(18, 0, 0);
+    }
+
+    TimeZoneInfo originTz = TimeZoneInfo.FindSystemTimeZoneById(originTzId);
+    TimeZoneInfo destinationTz = TimeZoneInfo.FindSystemTimeZoneById(destinationTzId);
+
     // temporary output for this task
-    Console.WriteLine("Customer: " + customerName);
+    Console.WriteLine("Route: " + origin + " to " + destination + ", " + category + " (" + categoryDays + " day(s))");
 
     another = false;
 }
