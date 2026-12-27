@@ -120,6 +120,18 @@ int questionCount = answerKey.Length;
 // ========== TASK 17: CERTIFICATE COUNTER ==========
 int certificateCounter = 0;
 
+// ========== TASK 18: END OF DAY DATA ==========
+StringBuilder candidateList = new StringBuilder();
+int candidateCount = 0;
+int acceptedCount = 0;
+int rejectedCount = 0;
+int passedCount = 0;
+int failedCount = 0;
+int invalidSubmissionCount = 0;
+decimal scoreSum = 0m;
+decimal highestScore = 0m;
+int scoredCount = 0;
+
 bool another = true;
 while (another)
 {
@@ -454,5 +466,79 @@ while (another)
         Console.Write(certificate.ToString());
     }
 
-    another = false;
+    // ========== TASK 18: ADD TO THE END OF DAY LIST ==========
+    candidateCount++;
+    if (!loginAccepted)
+    {
+        rejectedCount++;
+        candidateList.AppendLine(candidateCount + ". " + candidateName + " | " + locationName + " | " + loginRejectedText);
+    }
+    else if (!submissionAccepted)
+    {
+        acceptedCount++;
+        invalidSubmissionCount++;
+        candidateList.AppendLine(candidateCount + ". " + candidateName + " | " + locationName + " | Invalid submission");
+    }
+    else
+    {
+        acceptedCount++;
+        if (grade == "Fail")
+        {
+            failedCount++;
+        }
+        else
+        {
+            passedCount++;
+        }
+        scoreSum += score;
+        if (scoredCount == 0 || score > highestScore)
+        {
+            highestScore = score;
+        }
+        scoredCount++;
+        candidateList.AppendLine(candidateCount + ". " + candidateName + " | " + locationName + " | " + grade + " " + score.ToString("F2") + "%");
+    }
+
+    bool anotherAnswerOk = false;
+    while (!anotherAnswerOk)
+    {
+        Console.Write("Process another candidate? (Y/N): ");
+        string anotherInput = (Console.ReadLine() ?? "").Trim().ToUpperInvariant();
+        if (anotherInput == "Y")
+        {
+            anotherAnswerOk = true;
+        }
+        else if (anotherInput == "N")
+        {
+            another = false;
+            anotherAnswerOk = true;
+        }
+        else
+        {
+            Console.WriteLine("Invalid answer. Enter Y or N.");
+        }
+    }
+}
+
+// ========== TASK 18: END OF DAY LIST AND NUMBERS ==========
+candidateList.Insert(0, "CANDIDATES TODAY: " + candidateCount + Environment.NewLine);
+Console.WriteLine();
+Console.Write(candidateList.ToString());
+Console.WriteLine();
+
+int numbersWidth = "Invalid submission".Length;
+Console.WriteLine("Accepted".PadRight(numbersWidth) + " : " + acceptedCount);
+Console.WriteLine("Rejected".PadRight(numbersWidth) + " : " + rejectedCount);
+Console.WriteLine("Passed".PadRight(numbersWidth) + " : " + passedCount);
+Console.WriteLine("Failed".PadRight(numbersWidth) + " : " + failedCount);
+Console.WriteLine("Invalid submission".PadRight(numbersWidth) + " : " + invalidSubmissionCount);
+if (scoredCount > 0)
+{
+    Console.WriteLine("Average score".PadRight(numbersWidth) + " : " + (scoreSum / scoredCount).ToString("F2") + "%");
+    Console.WriteLine("Highest score".PadRight(numbersWidth) + " : " + highestScore.ToString("F2") + "%");
+}
+else
+{
+    Console.WriteLine("Average score".PadRight(numbersWidth) + " : N/A");
+    Console.WriteLine("Highest score".PadRight(numbersWidth) + " : N/A");
 }
