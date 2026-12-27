@@ -243,8 +243,44 @@ while (another)
     TimeZoneInfo originTz = TimeZoneInfo.FindSystemTimeZoneById(originTzId);
     TimeZoneInfo destinationTz = TimeZoneInfo.FindSystemTimeZoneById(destinationTzId);
 
+    // ========== TASK 04: REGISTRATION DATE AND TIME (ORIGIN LOCAL TIME) ==========
+    DateTime registeredLocal = DateTime.MinValue;
+    bool registeredOk = false;
+    while (!registeredOk)
+    {
+        Console.Write("Registration date (yyyy-MM-dd): ");
+        string registrationDateInput = (Console.ReadLine() ?? "").Trim();
+        Console.Write("Registration time (HH:mm): ");
+        string registrationTimeInput = (Console.ReadLine() ?? "").Trim();
+
+        bool dateParsed = DateTime.TryParseExact(registrationDateInput, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime registrationDate);
+        bool timeParsed = DateTime.TryParseExact(registrationTimeInput, "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime registrationTime);
+
+        if (!dateParsed || !timeParsed)
+        {
+            Console.WriteLine("Invalid date or time.");
+        }
+        else
+        {
+            DateTime registrationCandidate = registrationDate.Date + registrationTime.TimeOfDay;
+            if (originTz.IsInvalidTime(registrationCandidate))
+            {
+                Console.WriteLine("This time does not exist. Enter another time.");
+            }
+            else if (originTz.IsAmbiguousTime(registrationCandidate))
+            {
+                Console.WriteLine("This time happens twice. Enter another time.");
+            }
+            else
+            {
+                registeredLocal = registrationCandidate;
+                registeredOk = true;
+            }
+        }
+    }
+
     // temporary output for this task
-    Console.WriteLine("Route: " + origin + " to " + destination + ", " + category + " (" + categoryDays + " day(s))");
+    Console.WriteLine("Registered: " + registeredLocal.ToString("yyyy-MM-dd HH:mm") + " (" + origin + ")");
 
     another = false;
 }
