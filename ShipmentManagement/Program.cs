@@ -279,8 +279,38 @@ while (another)
         }
     }
 
+    // ========== TASK 05: DISPATCH ==========
+    int registeredDay = (int)registeredLocal.DayOfWeek;
+    bool registeredOnWorkingDay = registeredDay >= originFirstDay && registeredDay <= originLastDay;
+    TimeSpan registeredTime = registeredLocal.TimeOfDay;
+
+    DateTime dispatchLocal;
+    if (registeredOnWorkingDay && registeredTime < originOpen)
+    {
+        dispatchLocal = registeredLocal.Date + originOpen;
+    }
+    else if (registeredOnWorkingDay && registeredTime <= originCutoff)
+    {
+        dispatchLocal = registeredLocal;
+    }
+    else
+    {
+        // after the cutoff, or not a working day: next working day at opening time
+        DateTime nextDay = registeredLocal.Date.AddDays(1);
+        while ((int)nextDay.DayOfWeek < originFirstDay || (int)nextDay.DayOfWeek > originLastDay)
+        {
+            nextDay = nextDay.AddDays(1);
+        }
+        dispatchLocal = nextDay + originOpen;
+    }
+
+    DateTime dispatchUtc = TimeZoneInfo.ConvertTimeToUtc(dispatchLocal, originTz);
+    DateTime dispatchDestinationLocal = TimeZoneInfo.ConvertTimeFromUtc(dispatchUtc, destinationTz);
+
     // temporary output for this task
-    Console.WriteLine("Registered: " + registeredLocal.ToString("yyyy-MM-dd HH:mm") + " (" + origin + ")");
+    Console.WriteLine("Dispatch: " + dispatchLocal.ToString("yyyy-MM-dd HH:mm") + " (" + origin + ")");
+    Console.WriteLine("Dispatch UTC: " + dispatchUtc.ToString("yyyy-MM-dd HH:mm"));
+    Console.WriteLine("Destination time: " + dispatchDestinationLocal.ToString("yyyy-MM-dd HH:mm"));
 
     another = false;
 }
