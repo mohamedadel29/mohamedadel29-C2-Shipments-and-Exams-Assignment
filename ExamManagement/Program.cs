@@ -287,5 +287,72 @@ while (another)
         Console.WriteLine("Available exam time: " + availableMinutes + " minutes");
     }
 
+    // ========== TASK 14: SUBMISSION AND ANSWERS ==========
+    bool submissionAccepted = false;
+    DateTime submissionUtc = DateTime.MinValue;
+    string candidateAnswers = "";
+    if (loginAccepted)
+    {
+        bool submissionTimeOk = false;
+        while (!submissionTimeOk)
+        {
+            Console.Write("Local submission time (yyyy-MM-dd HH:mm): ");
+            string submissionInput = (Console.ReadLine() ?? "").Trim();
+
+            if (!DateTime.TryParseExact(submissionInput, "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime submissionCandidate))
+            {
+                Console.WriteLine("Invalid date or time.");
+            }
+            else if (candidateTz.IsInvalidTime(submissionCandidate))
+            {
+                Console.WriteLine("This time does not exist. Enter another time.");
+            }
+            else if (candidateTz.IsAmbiguousTime(submissionCandidate))
+            {
+                Console.WriteLine("This time happens twice. Enter another time.");
+            }
+            else
+            {
+                submissionUtc = TimeZoneInfo.ConvertTimeToUtc(submissionCandidate, candidateTz);
+                submissionTimeOk = true;
+            }
+        }
+
+        if (submissionUtc < candidateStartUtc || submissionUtc > examEndUtc)
+        {
+            Console.WriteLine("Submission rejected: outside the allowed time");
+        }
+        else
+        {
+            submissionAccepted = true;
+            bool answersOk = false;
+            while (!answersOk)
+            {
+                Console.Write("Answers (A-D, - for blank): ");
+                string answersInput = (Console.ReadLine() ?? "").Replace(" ", "").ToUpperInvariant();
+
+                bool answersCharsOk = answersInput.Length == questionCount;
+                for (int i = 0; i < answersInput.Length; i++)
+                {
+                    char answerChar = answersInput[i];
+                    if ((answerChar < 'A' || answerChar > 'D') && answerChar != '-')
+                    {
+                        answersCharsOk = false;
+                    }
+                }
+
+                if (answersCharsOk)
+                {
+                    candidateAnswers = answersInput;
+                    answersOk = true;
+                }
+                else
+                {
+                    Console.WriteLine("Invalid answers. Use A to D, or - for a blank.");
+                }
+            }
+        }
+    }
+
     another = false;
 }
