@@ -87,3 +87,32 @@ Console.WriteLine("Germany".PadRight(12) + ": " + examStartGermany.ToString("yyy
 Console.WriteLine("UTC".PadRight(12) + ": " + examStartUtc.ToString("yyyy-MM-dd HH:mm") + " to " + examEndUtc.ToString("yyyy-MM-dd HH:mm"));
 Console.WriteLine("Login opens".PadRight(12) + ": " + loginOpensUtc.ToString("yyyy-MM-dd HH:mm") + " UTC");
 Console.WriteLine("Login closes".PadRight(12) + ": " + loginClosesUtc.ToString("yyyy-MM-dd HH:mm") + " UTC");
+
+// ========== TASK 11: ANSWER KEY ==========
+string answerKey = "";
+bool keyOk = false;
+while (!keyOk)
+{
+    Console.Write("Answer key: ");
+    string keyInput = (Console.ReadLine() ?? "").Replace(" ", "").ToUpperInvariant();
+
+    bool keyCharsOk = keyInput.Length > 0;
+    for (int i = 0; i < keyInput.Length; i++)
+    {
+        if (keyInput[i] < 'A' || keyInput[i] > 'D')
+        {
+            keyCharsOk = false;
+        }
+    }
+
+    if (keyCharsOk)
+    {
+        answerKey = keyInput;
+        keyOk = true;
+    }
+    else
+    {
+        Console.WriteLine("Invalid answer key. Use the letters A to D only.");
+    }
+}
+int questionCount = answerKey.Length;
