@@ -116,3 +116,110 @@ while (!keyOk)
     }
 }
 int questionCount = answerKey.Length;
+
+bool another = true;
+while (another)
+{
+    // ========== TASK 12: CANDIDATE ==========
+    string candidateName = "";
+    bool candidateNameOk = false;
+    while (!candidateNameOk)
+    {
+        Console.Write("Candidate full name: ");
+        string nameInput = (Console.ReadLine() ?? "").Trim();
+
+        StringBuilder cleanName = new StringBuilder();
+        bool nameCharsOk = nameInput.Length > 0;
+        bool startOfWord = true;
+        int wordCount = 0;
+        for (int i = 0; i < nameInput.Length; i++)
+        {
+            char c = nameInput[i];
+            if (c == ' ')
+            {
+                if (!startOfWord)
+                {
+                    cleanName.Append(' ');
+                    startOfWord = true;
+                }
+            }
+            else if (char.IsLetter(c))
+            {
+                if (startOfWord)
+                {
+                    cleanName.Append(char.ToUpperInvariant(c));
+                    wordCount++;
+                }
+                else
+                {
+                    cleanName.Append(char.ToLowerInvariant(c));
+                }
+                startOfWord = false;
+            }
+            else
+            {
+                nameCharsOk = false;
+            }
+        }
+
+        if (nameCharsOk && wordCount >= 2)
+        {
+            candidateName = cleanName.ToString();
+            candidateNameOk = true;
+        }
+        else
+        {
+            Console.WriteLine("Invalid name. Enter first and last name, letters only.");
+        }
+    }
+
+    string locationName = "";
+    string locationTzId = "";
+    bool locationOk = false;
+    while (!locationOk)
+    {
+        Console.Write("Location (1 Germany, 2 Egypt, 3 UAE, 4 New York): ");
+        string locationInput = (Console.ReadLine() ?? "").Trim();
+        if (locationInput == "1")
+        {
+            locationName = "Germany";
+            locationTzId = "Europe/Berlin";
+            locationOk = true;
+        }
+        else if (locationInput == "2")
+        {
+            locationName = "Egypt";
+            locationTzId = "Africa/Cairo";
+            locationOk = true;
+        }
+        else if (locationInput == "3")
+        {
+            locationName = "UAE";
+            locationTzId = "Asia/Dubai";
+            locationOk = true;
+        }
+        else if (locationInput == "4")
+        {
+            locationName = "New York";
+            locationTzId = "America/New_York";
+            locationOk = true;
+        }
+        else
+        {
+            Console.WriteLine("Invalid location. Enter a number from 1 to 4.");
+        }
+    }
+
+    TimeZoneInfo candidateTz = TimeZoneInfo.FindSystemTimeZoneById(locationTzId);
+    DateTime localExamStart = TimeZoneInfo.ConvertTimeFromUtc(examStartUtc, candidateTz);
+    DateTime localExamEnd = TimeZoneInfo.ConvertTimeFromUtc(examEndUtc, candidateTz);
+    TimeSpan startOffset = candidateTz.GetUtcOffset(examStartUtc);
+    TimeSpan endOffset = candidateTz.GetUtcOffset(examEndUtc);
+    string startOffsetText = (startOffset < TimeSpan.Zero ? "-" : "+") + startOffset.ToString(@"hh\:mm");
+    string endOffsetText = (endOffset < TimeSpan.Zero ? "-" : "+") + endOffset.ToString(@"hh\:mm");
+
+    Console.WriteLine("Local exam start".PadRight(16) + ": " + localExamStart.ToString("yyyy-MM-dd HH:mm") + " " + startOffsetText);
+    Console.WriteLine("Local exam end".PadRight(16) + ": " + localExamEnd.ToString("yyyy-MM-dd HH:mm") + " " + endOffsetText);
+
+    another = false;
+}
