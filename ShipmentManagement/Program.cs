@@ -37,8 +37,59 @@ while (another)
         }
     }
 
+    // ========== TASK 02: CUSTOMER NAME ==========
+    string customerName = "";
+    bool nameOk = false;
+    while (!nameOk)
+    {
+        Console.Write("Customer name: ");
+        string nameInput = (Console.ReadLine() ?? "").Trim();
+
+        StringBuilder cleanName = new StringBuilder();
+        bool nameCharsOk = nameInput.Length > 0;
+        bool startOfWord = true;
+        for (int i = 0; i < nameInput.Length; i++)
+        {
+            char c = nameInput[i];
+            if (c == ' ')
+            {
+                if (!startOfWord)
+                {
+                    cleanName.Append(' ');
+                    startOfWord = true;
+                }
+            }
+            else if (char.IsLetter(c))
+            {
+                if (startOfWord)
+                {
+                    cleanName.Append(char.ToUpperInvariant(c));
+                }
+                else
+                {
+                    cleanName.Append(char.ToLowerInvariant(c));
+                }
+                startOfWord = false;
+            }
+            else
+            {
+                nameCharsOk = false;
+            }
+        }
+
+        if (nameCharsOk)
+        {
+            customerName = cleanName.ToString();
+            nameOk = true;
+        }
+        else
+        {
+            Console.WriteLine("Invalid name. Use letters and spaces only.");
+        }
+    }
+
     // temporary output for this task
-    Console.WriteLine("Reference: " + reference);
+    Console.WriteLine("Customer: " + customerName);
 
     another = false;
 }
