@@ -6,6 +6,17 @@ CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 // The current time is fixed in Part A (never the real clock)
 DateTime nowUtc = new DateTime(2026, 12, 24, 15, 0, 0, DateTimeKind.Utc);
 
+// ========== TASK 09: END OF DAY DATA ==========
+StringBuilder dayList = new StringBuilder();
+int shipmentCount = 0;
+int scheduledCount = 0;
+int inTransitCount = 0;
+int overdueCount = 0;
+int onTimeCount = 0;
+int lateCount = 0;
+TimeSpan totalTripTime = TimeSpan.Zero;
+int deliveredCount = 0;
+
 bool another = true;
 while (another)
 {
@@ -447,5 +458,81 @@ while (another)
 
     Console.Write(report.ToString());
 
-    another = false;
+    // ========== TASK 09: ADD TO THE END OF DAY LIST ==========
+    shipmentCount++;
+    dayList.AppendLine(shipmentCount + ". " + reference + " | " + customerName + " | " + origin + " to " + destination + " | " + status);
+
+    if (status == "Scheduled")
+    {
+        scheduledCount++;
+    }
+    else if (status == "In Transit")
+    {
+        inTransitCount++;
+    }
+    else if (status == "Overdue")
+    {
+        overdueCount++;
+    }
+    else if (status == "Delivered on Time")
+    {
+        onTimeCount++;
+    }
+    else
+    {
+        lateCount++;
+    }
+
+    if (delivered)
+    {
+        deliveredCount++;
+        totalTripTime += tripTime;
+    }
+
+    bool anotherAnswerOk = false;
+    while (!anotherAnswerOk)
+    {
+        Console.Write("Process another shipment? (Y/N): ");
+        string anotherInput = (Console.ReadLine() ?? "").Trim().ToUpperInvariant();
+        if (anotherInput == "Y")
+        {
+            anotherAnswerOk = true;
+        }
+        else if (anotherInput == "N")
+        {
+            another = false;
+            anotherAnswerOk = true;
+        }
+        else
+        {
+            Console.WriteLine("Invalid answer. Enter Y or N.");
+        }
+    }
 }
+
+// ========== TASK 09: END OF DAY LIST AND NUMBERS ==========
+dayList.Insert(0, "SHIPMENTS TODAY: " + shipmentCount + Environment.NewLine);
+Console.WriteLine();
+Console.Write(dayList.ToString());
+Console.WriteLine();
+
+int numbersWidth = "Delivered on Time".Length;
+Console.WriteLine("Scheduled".PadRight(numbersWidth) + " : " + scheduledCount);
+Console.WriteLine("In Transit".PadRight(numbersWidth) + " : " + inTransitCount);
+Console.WriteLine("Overdue".PadRight(numbersWidth) + " : " + overdueCount);
+Console.WriteLine("Delivered on Time".PadRight(numbersWidth) + " : " + onTimeCount);
+Console.WriteLine("Delivered Late".PadRight(numbersWidth) + " : " + lateCount);
+
+string averageTripText = "N/A";
+if (deliveredCount > 0)
+{
+    long averageMinutes = (long)Math.Round(totalTripTime.TotalMinutes / deliveredCount, MidpointRounding.AwayFromZero);
+    TimeSpan averageTrip = TimeSpan.FromMinutes(averageMinutes);
+    int averageDays = averageTrip.Days;
+    int averageHours = averageTrip.Hours;
+    int averageRestMinutes = averageTrip.Minutes;
+    averageTripText = averageDays + (averageDays == 1 ? " day" : " days") + ", "
+        + averageHours + (averageHours == 1 ? " hour" : " hours") + ", "
+        + averageRestMinutes + (averageRestMinutes == 1 ? " minute" : " minutes");
+}
+Console.WriteLine("Average trip time".PadRight(numbersWidth) + " : " + averageTripText);
