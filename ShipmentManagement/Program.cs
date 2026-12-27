@@ -323,8 +323,102 @@ while (another)
     DateTime deadlineLocal = countedDay + destinationClose;
     DateTime deadlineUtc = TimeZoneInfo.ConvertTimeToUtc(deadlineLocal, destinationTz);
 
+    // ========== TASK 07: DELIVERY AND STATUS ==========
+    bool delivered = false;
+    bool deliveredAnswerOk = false;
+    while (!deliveredAnswerOk)
+    {
+        Console.Write("Delivered? (Y/N): ");
+        string deliveredInput = (Console.ReadLine() ?? "").Trim().ToUpperInvariant();
+        if (deliveredInput == "Y")
+        {
+            delivered = true;
+            deliveredAnswerOk = true;
+        }
+        else if (deliveredInput == "N")
+        {
+            deliveredAnswerOk = true;
+        }
+        else
+        {
+            Console.WriteLine("Invalid answer. Enter Y or N.");
+        }
+    }
+
+    DateTime deliveredLocal = DateTime.MinValue;
+    DateTime deliveredUtc = DateTime.MinValue;
+    if (delivered)
+    {
+        bool deliveryOk = false;
+        while (!deliveryOk)
+        {
+            Console.Write("Actual delivery (yyyy-MM-dd HH:mm): ");
+            string deliveryInput = (Console.ReadLine() ?? "").Trim();
+
+            bool deliveryParsed = DateTime.TryParseExact(deliveryInput, "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime deliveryCandidate);
+            if (!deliveryParsed || destinationTz.IsInvalidTime(deliveryCandidate) || destinationTz.IsAmbiguousTime(deliveryCandidate))
+            {
+                Console.WriteLine("Invalid date or time.");
+            }
+            else
+            {
+                DateTime deliveryCandidateUtc = TimeZoneInfo.ConvertTimeToUtc(deliveryCandidate, destinationTz);
+                if (deliveryCandidateUtc < dispatchUtc || deliveryCandidateUtc > nowUtc)
+                {
+                    Console.WriteLine("Delivery time is not possible.");
+                }
+                else
+                {
+                    deliveredLocal = deliveryCandidate;
+                    deliveredUtc = deliveryCandidateUtc;
+                    deliveryOk = true;
+                }
+            }
+        }
+    }
+
+    string status;
+    if (delivered)
+    {
+        if (deliveredUtc <= deadlineUtc)
+        {
+            status = "Delivered on Time";
+        }
+        else
+        {
+            status = "Delivered Late";
+        }
+    }
+    else if (nowUtc < dispatchUtc)
+    {
+        status = "Scheduled";
+    }
+    else if (nowUtc <= deadlineUtc)
+    {
+        status = "In Transit";
+    }
+    else
+    {
+        status = "Overdue";
+    }
+
+    // trip time is measured in UTC, so a clock change does not break it
+    TimeSpan tripTime = TimeSpan.Zero;
+    string tripTimeText = "";
+    if (delivered)
+    {
+        tripTime = deliveredUtc - dispatchUtc;
+        int tripDays = tripTime.Days;
+        int tripHours = tripTime.Hours;
+        int tripMinutes = tripTime.Minutes;
+        tripTimeText = tripDays + (tripDays == 1 ? " day" : " days") + ", "
+            + tripHours + (tripHours == 1 ? " hour" : " hours") + ", "
+            + tripMinutes + (tripMinutes == 1 ? " minute" : " minutes");
+    }
+
     // temporary output for this task
-    Console.WriteLine("Deadline: " + deadlineLocal.ToString("yyyy-MM-dd HH:mm") + " (" + destination + ")");
+    Console.WriteLine("Status: " + status);
+    Console.WriteLine("Trip time: " + tripTimeText);
 
     another = false;
 }
