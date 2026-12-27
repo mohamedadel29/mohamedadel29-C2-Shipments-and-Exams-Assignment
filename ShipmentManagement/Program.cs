@@ -307,10 +307,24 @@ while (another)
     DateTime dispatchUtc = TimeZoneInfo.ConvertTimeToUtc(dispatchLocal, originTz);
     DateTime dispatchDestinationLocal = TimeZoneInfo.ConvertTimeFromUtc(dispatchUtc, destinationTz);
 
+    // ========== TASK 06: DEADLINE ==========
+    // the dispatch day (in the destination time) is not counted
+    DateTime countedDay = dispatchDestinationLocal.Date;
+    int countedWorkingDays = 0;
+    while (countedWorkingDays < categoryDays)
+    {
+        countedDay = countedDay.AddDays(1);
+        int countedDayNumber = (int)countedDay.DayOfWeek;
+        if (countedDayNumber >= destinationFirstDay && countedDayNumber <= destinationLastDay)
+        {
+            countedWorkingDays++;
+        }
+    }
+    DateTime deadlineLocal = countedDay + destinationClose;
+    DateTime deadlineUtc = TimeZoneInfo.ConvertTimeToUtc(deadlineLocal, destinationTz);
+
     // temporary output for this task
-    Console.WriteLine("Dispatch: " + dispatchLocal.ToString("yyyy-MM-dd HH:mm") + " (" + origin + ")");
-    Console.WriteLine("Dispatch UTC: " + dispatchUtc.ToString("yyyy-MM-dd HH:mm"));
-    Console.WriteLine("Destination time: " + dispatchDestinationLocal.ToString("yyyy-MM-dd HH:mm"));
+    Console.WriteLine("Deadline: " + deadlineLocal.ToString("yyyy-MM-dd HH:mm") + " (" + destination + ")");
 
     another = false;
 }
