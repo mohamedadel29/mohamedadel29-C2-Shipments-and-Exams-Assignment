@@ -354,5 +354,58 @@ while (another)
         }
     }
 
+    // ========== TASK 15: MARKING ==========
+    int correctCount = 0;
+    decimal score = 0m;
+    string grade = "";
+    StringBuilder marking = new StringBuilder();
+    if (submissionAccepted)
+    {
+        for (int i = 0; i < questionCount; i++)
+        {
+            if (candidateAnswers[i] == '-')
+            {
+                marking.Append('-');
+            }
+            else if (candidateAnswers[i] == answerKey[i])
+            {
+                marking.Append('+');
+                correctCount++;
+            }
+            else
+            {
+                marking.Append('x');
+            }
+        }
+
+        score = (decimal)correctCount / questionCount * 100;
+
+        if (score >= 90)
+        {
+            grade = "Excellent";
+        }
+        else if (score >= 80)
+        {
+            grade = "Very Good";
+        }
+        else if (score >= 70)
+        {
+            grade = "Good";
+        }
+        else if (score >= 60)
+        {
+            grade = "Pass";
+        }
+        else
+        {
+            grade = "Fail";
+        }
+    }
+
+    if (submissionAccepted)
+    {
+        Console.WriteLine(marking + "  " + score.ToString("F2") + "%  " + grade);
+    }
+
     another = false;
 }
