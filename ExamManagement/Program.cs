@@ -402,9 +402,30 @@ while (another)
         }
     }
 
+    // ========== TASK 16: RESULT ==========
     if (submissionAccepted)
     {
-        Console.WriteLine(marking + "  " + score.ToString("F2") + "%  " + grade);
+        int usedMinutes = (int)(submissionUtc - candidateStartUtc).TotalMinutes;
+        int resultLabelWidth = "Your answers".Length;
+        string resultLine = new string('=', 40);
+
+        StringBuilder result = new StringBuilder();
+        result.AppendLine(resultLine);
+        result.AppendLine(" EXAM RESULT");
+        result.AppendLine(resultLine);
+        result.AppendLine("Candidate".PadRight(resultLabelWidth) + " : " + candidateName);
+        result.AppendLine("Exam".PadRight(resultLabelWidth) + " : " + examTitle);
+        result.AppendLine("Location".PadRight(resultLabelWidth) + " : " + locationName);
+        result.AppendLine("Used time".PadRight(resultLabelWidth) + " : " + usedMinutes + " minutes");
+        result.AppendLine("Answer key".PadRight(resultLabelWidth) + " : " + answerKey);
+        result.AppendLine("Your answers".PadRight(resultLabelWidth) + " : " + candidateAnswers);
+        result.AppendLine("Marking".PadRight(resultLabelWidth) + " : " + marking);
+        result.AppendLine("Correct".PadRight(resultLabelWidth) + " : " + correctCount + " of " + questionCount);
+        result.AppendLine("Score".PadRight(resultLabelWidth) + " : " + score.ToString("F2") + "%");
+        result.AppendLine("Grade".PadRight(resultLabelWidth) + " : " + grade);
+        result.AppendLine(resultLine);
+
+        Console.Write(result.ToString());
     }
 
     another = false;
