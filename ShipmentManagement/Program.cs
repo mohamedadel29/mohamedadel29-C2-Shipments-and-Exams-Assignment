@@ -416,9 +416,36 @@ while (another)
             + tripMinutes + (tripMinutes == 1 ? " minute" : " minutes");
     }
 
-    // temporary output for this task
-    Console.WriteLine("Status: " + status);
-    Console.WriteLine("Trip time: " + tripTimeText);
+    // ========== TASK 08: SHIPMENT REPORT ==========
+    int labelWidth = "Destination Time".Length;
+    string reportLine = new string('=', 40);
+
+    StringBuilder report = new StringBuilder();
+    report.AppendLine(reportLine);
+    report.AppendLine(" SHIPMENT REPORT");
+    report.AppendLine(reportLine);
+    report.AppendLine("Reference".PadRight(labelWidth) + " : " + reference);
+    report.AppendLine("Customer".PadRight(labelWidth) + " : " + customerName);
+    report.AppendLine("Route".PadRight(labelWidth) + " : " + origin + " to " + destination);
+    report.AppendLine("Category".PadRight(labelWidth) + " : " + category);
+    report.AppendLine("Registered".PadRight(labelWidth) + " : " + registeredLocal.ToString("yyyy-MM-dd HH:mm") + " (" + origin + ")");
+    report.AppendLine("Dispatch".PadRight(labelWidth) + " : " + dispatchLocal.ToString("yyyy-MM-dd HH:mm") + " (" + origin + ")");
+    report.AppendLine("Dispatch UTC".PadRight(labelWidth) + " : " + dispatchUtc.ToString("yyyy-MM-dd HH:mm") + " UTC");
+    report.AppendLine("Destination Time".PadRight(labelWidth) + " : " + dispatchDestinationLocal.ToString("yyyy-MM-dd HH:mm") + " (" + destination + ")");
+    report.AppendLine("Deadline".PadRight(labelWidth) + " : " + deadlineLocal.ToString("yyyy-MM-dd HH:mm") + " (" + destination + ")");
+    if (delivered)
+    {
+        report.AppendLine("Delivered".PadRight(labelWidth) + " : " + deliveredLocal.ToString("yyyy-MM-dd HH:mm") + " (" + destination + ")");
+        report.AppendLine("Trip Time".PadRight(labelWidth) + " : " + tripTimeText);
+    }
+    else
+    {
+        report.AppendLine("Delivered".PadRight(labelWidth) + " : not delivered yet");
+    }
+    report.AppendLine("Status".PadRight(labelWidth) + " : " + status);
+    report.AppendLine(reportLine);
+
+    Console.Write(report.ToString());
 
     another = false;
 }
